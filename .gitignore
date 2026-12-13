@@ -1,0 +1,6 @@
+tiktok_baju_tidur/out/*_silent.mp4
+tiktok_baju_tidur/out/sfx_*.wav
+tiktok_baju_tidur/out/render.log
+tiktok_baju_tidur/audio/raw.wav
+tiktok_baju_tidur/audio/tight.wav
+__pycache__/
