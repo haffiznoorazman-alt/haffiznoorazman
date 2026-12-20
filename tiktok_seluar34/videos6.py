@@ -9,9 +9,40 @@ Footage = the set-E cuts (n1–n4); on-screen text keeps the no-price captions o
 import math
 import skia
 from engine import *
-from videos4 import (HEADS, SZ, H0, CTA, YEL, WHITE, INK, Fn, shade, rating, arrow_to, cta_block, hook_bag,
-                     rows_in, kg_hl, NOTE1, NOTE2)
+from videos4 import (HEADS, SZ, H0, CTA, YEL, WHITE, INK, Fn, shade, rating, arrow_to, cta_block,
+                     NOTE1, NOTE2)
 from videos5 import cut, PLANS, KF_HEM_N4
+import videos4
+
+# timing table — set F defaults (Nurin VO); other sets (videos7) swap in their own via use_timing()
+T = dict(heads=HEADS, last=H0, rate=14.28, chart=H0, rows=14.45, hl=15.3, notes=14.9, cta=CTA, hook=True,
+         arrow=(9.48, 10.45), kf=KF_HEM_N4)
+_DEFAULT = dict(T)
+
+
+def use_timing(**kw):
+    T.clear(); T.update(_DEFAULT); T.update(kw)
+    videos4.CTA = T["cta"]   # cta_block reads the module global
+
+
+def rows_in(t, i):
+    return videos4.rows_in(t, i, base=T["rows"])
+
+
+def kg_hl(t, i):
+    return 1.0 if t >= T["hl"] + i * 0.1 else 0.0
+
+
+def hook_bag(cv, t, y=1400):
+    if T["hook"]:
+        videos4.hook_bag(cv, t, y)
+
+
+def pointer(cv, cx, ax, ay, color=WHITE):
+    a0, a1 = T["arrow"]
+    ax, ay = T.get("origin") or (ax, ay)
+    if a0 <= cx.t <= a1:
+        arrow_to(cv, cx, T["kf"], ax, ay, env(cx.t, a0 + 0.02, a1, 0.15, 0.12), a0 + 0.02, color)
 
 CX = 480  # centre of the TikTok safe zone (x 60–900)
 
@@ -25,14 +56,14 @@ def fit(s, size, maxw, name="InterDisplay-Black"):
 
 
 def active(t):
-    for h in HEADS:
+    for h in T["heads"]:
         a = env(t, h[0], h[1], 0.1, 0.12)
         if a > 0:
             yield a, h
 
 
 def last_alpha(t):
-    return env(t, H0, 20.5, 0.3, 0.01)
+    return env(t, T["last"], 20.5, 0.3, 0.01)
 
 
 # ================================================================ F1 — STICKER
@@ -59,8 +90,7 @@ def f1(shots):
             else:
                 sticker(cv, l1, CX, 1210, 126, YEL, INK, -3, t, t0, a)
         hook_bag(cv, t, 1460)
-        if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_N4, 890, 1200, env(t, 9.5, 10.45, 0.15, 0.12), 9.5)
+        pointer(cv, cx, 890, 1200)
 
     def last(cv, cx):
         t = cx.t
@@ -68,13 +98,13 @@ def f1(shots):
         if a <= 0:
             return
         cv.drawRect(skia.Rect.MakeLTRB(0, 0, W, H), paint((0, 0, 0), 0.4 * a))
-        if t >= 14.28:
-            k = ease_out((t - 14.28) / 0.2)
+        if t >= T["rate"]:
+            k = ease_out((t - T["rate"]) / 0.2)
             cv.save(); cv.translate(90, 430); cv.rotate(-2)
             rrect(cv, 0, 0, 640, 150, 20, WHITE, a * k, shadow=(0, 10, 24, 130))
             rating(cv, 30, 76, a * k, dark_text=True, size=0.95)
             cv.restore()
-        k = ease_out((t - H0 - 0.1) / 0.3)
+        k = ease_out((t - T["chart"] - 0.1) / 0.3)
         cv.save(); cv.translate(70, 640); cv.rotate(1.2)
         rrect(cv, 0, 0, 820, 640, 26, WHITE, a * k, shadow=(0, 12, 30, 140))
         rrect(cv, 30, 30, 760, 76, 14, INK, a * k)
@@ -89,7 +119,7 @@ def f1(shots):
                 rrect(cv, x - 10, y - 56, 370, 74, 14, YEL, ra)
             draw_text(cv, s, x, y, font("InterDisplay-Black", 56), INK, ra, shadow=None)
             draw_text(cv, kg + " kg", x + 350, y, font("InterDisplay-Bold", 52), INK, ra, shadow=None, align="right")
-        na = a * env(t, 14.9, 20.5, 0.3, 0.01)
+        na = a * env(t, T["notes"], 20.5, 0.3, 0.01)
         draw_text(cv, NOTE1, 440, 190 + 3 * 104 - 16, font("InterDisplay-Bold", 32), INK, na, shadow=None)
         draw_text(cv, NOTE2, 440, 190 + 3 * 104 + 22, font("InterDisplay-Medium", 28), (80, 80, 80), na, shadow=None)
         cv.restore()
@@ -133,8 +163,7 @@ def f2(shots):
                 draw_text(cv, l1, RX, 1320, f, YEL, a * u, shadow=(0, 4, 16, 230), align="right")
                 cv.restore()
         hook_bag(cv, t)
-        if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_N4, 220, 1240, env(t, 9.5, 10.45, 0.15, 0.12), 9.5, YEL)
+        pointer(cv, cx, 220, 1240, YEL)
 
     def last(cv, cx):
         t = cx.t
@@ -142,9 +171,9 @@ def f2(shots):
         if a <= 0:
             return
         cv.drawRect(skia.Rect.MakeLTRB(0, 0, W, H), paint((0, 0, 0), 0.68 * a))
-        if t >= 14.28:
-            rating(cv, 360, 500, a * ease_out((t - 14.28) / 0.3))
-        u = ease_out((t - H0 - 0.1) / 0.3)
+        if t >= T["rate"]:
+            rating(cv, 360, 500, a * ease_out((t - T["rate"]) / 0.3))
+        u = ease_out((t - T["chart"] - 0.1) / 0.3)
         cv.save(); cv.translate((1 - u) * 120, 0)
         outline(cv, "PILIH SIZE", RX, 690, font("InterDisplay-Black", 76), WHITE, a * u, sw=3)
         draw_text(cv, "IKUT BERAT BADAN", RX, 760, font("InterDisplay-Black", 54), YEL, a * u, align="right")
@@ -157,7 +186,7 @@ def f2(shots):
             draw_text(cv, kg + " kg", RX, y, font("InterDisplay-Bold", 52), YEL if hl else WHITE, ra, align="right")
             if i < 6:
                 cv.drawLine(480, y + 22, RX, y + 22, paint(WHITE, ra * 0.25, stroke=2))
-        na = a * env(t, 14.9, 20.5, 0.3, 0.01)
+        na = a * env(t, T["notes"], 20.5, 0.3, 0.01)
         draw_text(cv, "*Cutting kecil. Pilih ikut berat badan.", RX, 850 + 6 * 72 + 62,
                   font("InterDisplay-SemiBold", 32), WHITE, na, align="right")
         cta_block(cv, t, 1430)
@@ -219,8 +248,7 @@ def f3(shots):
                 karaoke_line(cv, l1, CX, top + 130, 120, t, t0, t1, a * u)
             cv.restore()
         hook_bag(cv, t, 1470)
-        if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_N4, 860, 1250, env(t, 9.5, 10.45, 0.15, 0.12), 9.5, YEL)
+        pointer(cv, cx, 860, 1250, YEL)
 
     def last(cv, cx):
         t = cx.t
@@ -229,11 +257,11 @@ def f3(shots):
             return
         shade(cv, 300, 640, 0.0, 0.5 * a)
         cv.drawRect(skia.Rect.MakeLTRB(0, 640, W, H), paint((0, 0, 0), 0.5 * a))
-        if t >= 14.28:
-            k = ease_out((t - 14.28) / 0.25)
+        if t >= T["rate"]:
+            k = ease_out((t - T["rate"]) / 0.25)
             rrect(cv, 60, 410, 700, 160, 80, (10, 10, 12), 0.8 * a * k)
             rating(cv, 110, 486, a * k, size=0.95)
-        k = ease_out((t - H0 - 0.1) / 0.3)
+        k = ease_out((t - T["chart"] - 0.1) / 0.3)
         x, y, w = 60, 610, 840
         rrect(cv, x, y, w, 700, 30, (12, 12, 14), 0.88 * a * k)
         cv.save(); cv.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, w, 700), 30, 30))
@@ -249,7 +277,7 @@ def f3(shots):
             draw_text(cv, s, cx0 + 14, yy, font("InterDisplay-Black", 54), YEL, ra, shadow=None)
             draw_text(cv, kg + " kg", cx0 + 344, yy, font("InterDisplay-Bold", 50), YEL if kg_hl(t, i) else WHITE, ra,
                       shadow=None, align="right")
-        na = a * env(t, 14.9, 20.5, 0.3, 0.01)
+        na = a * env(t, T["notes"], 20.5, 0.3, 0.01)
         draw_text(cv, NOTE1, x + 452, y + 190 + 3 * 116 - 16, font("InterDisplay-Bold", 32), WHITE, na, shadow=None)
         draw_text(cv, NOTE2, x + 452, y + 190 + 3 * 116 + 22, font("InterDisplay-Medium", 28), (210, 210, 210), na,
                   shadow=None)
@@ -293,8 +321,7 @@ def f4(shots):
                 f, _ = fit(l1, 136, 790)
                 typed(cv, l1, 100, 420, f, YEL, a, t, t0, True)
         hook_bag(cv, t)
-        if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_N4, 320, 560, env(t, 9.5, 10.45, 0.15, 0.12), 9.5, YEL)
+        pointer(cv, cx, 320, 560, YEL)
 
     def last(cv, cx):
         t = cx.t
@@ -302,11 +329,11 @@ def f4(shots):
         if a <= 0:
             return
         cv.drawRect(skia.Rect.MakeLTRB(0, 0, W, H), paint((0, 0, 0), 0.55 * a))
-        if t >= 14.28:
-            k = ease_out((t - 14.28) / 0.25)
+        if t >= T["rate"]:
+            k = ease_out((t - T["rate"]) / 0.25)
             rrect(cv, 60, 380, 12, 130 * k, 6, YEL, a)
             rating(cv, 100, 450, a * k)
-        k = ease_out((t - H0 - 0.1) / 0.35)
+        k = ease_out((t - T["chart"] - 0.1) / 0.35)
         x, y, w, h = 60, 580, 840, 640
         cv.save(); cv.clipRect(skia.Rect.MakeXYWH(x - 30, y - 30, w + 60, (h + 60) * k))
         rrect(cv, x, y, w, h, 28, YEL, 0.97 * a, shadow=(0, 12, 30, 140))
@@ -323,7 +350,7 @@ def f4(shots):
                 draw_text(cv, kg + " kg", cx0 + 340, yy, font("InterDisplay-Bold", 48), YEL, ra, shadow=None, align="right")
             else:
                 draw_text(cv, kg + " kg", cx0 + 340, yy, font("InterDisplay-Bold", 48), INK, ra, shadow=None, align="right")
-        na = a * env(t, 14.9, 20.5, 0.3, 0.01)
+        na = a * env(t, T["notes"], 20.5, 0.3, 0.01)
         draw_text(cv, NOTE1, x + 434, y + 262 + 3 * 96 - 16, font("InterDisplay-Black", 32), INK, na, shadow=None)
         draw_text(cv, NOTE2, x + 434, y + 262 + 3 * 96 + 22, font("InterDisplay-SemiBold", 28), INK, na * 0.8, shadow=None)
         cv.restore()
