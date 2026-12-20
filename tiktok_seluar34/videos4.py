@@ -39,6 +39,13 @@ HEADS = [
     (12.72, 14.15, "HARI-HARI", "MEMANG NGAM!", 13.24),
 ]
 KF_HEM_C6 = [(4.4, (440, 1040)), (4.8, (460, 1178))]
+# overrides so other sets (videos5) can reuse these styles with different footage
+OVR = {"shots": None, "hem": None, "hem_from": None}
+
+
+def _ovr(shots, hem_from):
+    return (OVR["shots"] or shots), (OVR["hem"] or KF_HEM_C6), (OVR["hem_from"] or hem_from)
+
 
 
 # ---------------------------------------------------------------- helpers
@@ -154,6 +161,7 @@ def d1():
         Shot("c5", 1.5, 12.6, 1.6, z=(1.0, 1.06), c=(380, 640), tin=Z, tin_dur=0.15),
         Shot("c3", 0.0, H0, 5.8, speed=0.6, z=(1.08, 1.0), c=(360, 620), tin=Z, tin_dur=0.25),
     ]
+    shots, hem, (hx, hy) = _ovr(shots, (860, 1330))
 
     def heads(cv, cx):
         t = cx.t
@@ -178,7 +186,7 @@ def d1():
                 cv.restore()
         hook_bag(cv, t)
         if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_C6, 860, 1330, env(t, 9.5, 10.45, 0.15, 0.12), 9.5)
+            arrow_to(cv, cx, hem, hx, hy, env(t, 9.5, 10.45, 0.15, 0.12), 9.5)
 
     def last(cv, cx):
         t = cx.t
@@ -224,6 +232,7 @@ def d2():
         Shot("c8", 0.3, 12.6, 1.6, z=(1.0, 1.06), c=(420, 640), tin=W8, tin_dur=0.15),
         Shot("c8", 0.0, H0, 5.8, speed=0.6, z=(1.06, 1.0), c=(420, 600), tin=W8, tin_dur=0.25),
     ]
+    shots, hem, (hx, hy) = _ovr(shots, (760, 1150))
 
     def heads(cv, cx):
         t = cx.t
@@ -247,7 +256,7 @@ def d2():
             cv.restore()
         hook_bag(cv, t, 1000)
         if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_C6, 760, 1150, env(t, 9.5, 10.45, 0.15, 0.12), 9.5, YEL)
+            arrow_to(cv, cx, hem, hx, hy, env(t, 9.5, 10.45, 0.15, 0.12), 9.5, YEL)
 
     def last(cv, cx):
         t = cx.t
@@ -301,6 +310,7 @@ def d3():
         Shot("c8", 0.0, 12.6, 1.6, z=(1.0, 1.05), c=(420, 640), tin=F, tin_dur=0.2),
         Shot("c5", 0.0, H0, 5.8, speed=0.6, z=(1.06, 1.0), c=(380, 620), tin=F, tin_dur=0.35),
     ]
+    shots, hem, (hx, hy) = _ovr(shots, (520, 1100))
     idx = {"KAIN LEMBUT": "01", "JAHITAN": "02", "JOGGING": "03", "FUTSAL": "03", "HIKING": "03", "HARI-HARI": "03"}
 
     def heads(cv, cx):
@@ -328,7 +338,7 @@ def d3():
             cv.restore()
         hook_bag(cv, t)
         if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_C6, 520, 1100, env(t, 9.5, 10.45, 0.15, 0.12), 9.5)
+            arrow_to(cv, cx, hem, hx, hy, env(t, 9.5, 10.45, 0.15, 0.12), 9.5)
 
     def last(cv, cx):
         t = cx.t
@@ -380,6 +390,7 @@ def d4():
         Shot("c5", 0.6, 12.6, 1.6, z=(1.0, 1.06), c=(380, 640), tin=S, tin_dur=0.2),
         Shot("c7", 0.0, H0, 5.8, speed=0.55, z=(1.15, 1.02), c=(380, 560), tin=S, tin_dur=0.25),
     ]
+    shots, hem, (hx, hy) = _ovr(shots, (300, 560))
 
     def marker_line(cv, s, x, y, size, t, ts, a, hl):
         f = font("InterDisplay-Black", size)
@@ -414,7 +425,7 @@ def d4():
                 marker_line(cv, l1, 80, 400, 132, t, t0, a, True)
         hook_bag(cv, t)
         if 9.48 <= t <= 10.45:
-            arrow_to(cv, cx, KF_HEM_C6, 300, 560, env(t, 9.5, 10.45, 0.15, 0.12), 9.5, YEL)
+            arrow_to(cv, cx, hem, hx, hy, env(t, 9.5, 10.45, 0.15, 0.12), 9.5, YEL)
 
     def last(cv, cx):
         t = cx.t
